@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CWA API 自動載入範例</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #weather-container { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+    </style>
+  <script type="module" crossorigin src="/20260522/assets/index-DmHM9xEH.js"></script>
+  <link rel="stylesheet" crossorigin href="/20260522/assets/index-Bh0wu2md.css">
+</head>
+<body>
+    <h1>中央氣象署資料自動載入</h1>
+    <div id="weather-container">資料載入中，請稍候...</div>
+
+    <script>
+        // 1. 定義 API Key 與目標資料集的 URL
+        const API_KEY = 'CWA-E143C931-5E49-4C71-8146-BFFD0E3A5436';
+        // 這裡以資料集 F-C0032-001 為例，您可以根據需求替換為其他的資料集代碼
+        const API_URL = `<https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001?Authorization=${API_KEY}>`;
+
+        // 2. 建立非同步函式來抓取資料
+        async function fetchWeatherData() {
+            const container = document.getElementById('weather-container');
+            
+            try {
+                // 使用 Fetch API 發送 GET 請求
+                const response = await fetch(API_URL);
+
+                // 檢查 HTTP 回應狀態碼是否為 200-299 之間
+                if (!response.ok) {
+                    throw new Error(`HTTP 錯誤！狀態碼：${response.status}`);
+                }
+
+                // 將回應轉換為 JSON 格式
+                const data = await response.json();
+
+                // 3. 成功取得資料後的處理邏輯
+                console.log('API 回傳完整資料:', data);
+                
+                if (data.success === 'true') {
+                    container.innerHTML = `<p style="color: green;">✅ 資料載入成功！</p><p>請打開瀏覽器的開發者工具 (F12) 的 Console 查看完整的 JSON 資料結構。</p>`;
+                } else {
+                    container.innerHTML = `<p style="color: orange;">⚠️ 請求成功，但 API 回傳狀態異常。</p>`;
+                }
+
+            } catch (error) {
+                // 4. 錯誤處理 (網路斷線、API 金鑰失效等)
+                console.error('抓取資料時發生錯誤:', error);
+                container.innerHTML = `<p style="color: red;">❌ 載入失敗：${error.message}</p><p>請確認您的網路連線或 API Key 是否有效。</p>`;
+            }
+        }
+
+        // 5. 監聽網頁載入事件
+        // DOMContentLoaded 會在 HTML 骨架完全解析完畢後立刻觸發，不需要等待圖片等外部資源下載完畢
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchWeatherData();
+        });
+    </script>
+</body>
+</html>
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>氣象資料載入範例</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #weather-container {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap; /* 讓 JSON 保持格式 */
+        }
+    </style>
+</head>
+<body>
+    <h2>台灣即時氣象資料</h2>
+    <div id="weather-container">載入中，請稍候...</div>
+
+    <script>
+        // 確保在整個 HTML 骨架載入完成後，自動執行這個函數
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('weather-container');
+            
+            try {
+                // 呼叫自己的後端 API，而不是直接呼叫氣象署 API
+                // 這樣一來，前端程式碼中就完全不需要出現 CWA 的 API Key
+                const response = await fetch('/api/weather');
+                
+                if (!response.ok) {
+                    throw new Error('網路回應錯誤');
+                }
+                
+                const data = await response.json();
+                
+                // 將後端回傳的資料顯示在網頁上 (這裡先簡單轉成字串顯示)
+                container.textContent = JSON.stringify(data, null, 2);
+                
+            } catch (error) {
+                console.error('抓取資料失敗:', error);
+                container.textContent = '資料載入失敗，請稍後再試。';
+            }
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌊 台灣地震速報</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>
